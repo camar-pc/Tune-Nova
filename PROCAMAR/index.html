@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TN Music - Ultra Minimal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="top-nav">
+        <div class="logo">TN Music.</div>
+        <div class="nav-links">
+            <button class="nav-btn active" onclick="switchTab('explore')">Kashf etish</button>
+            <button class="nav-btn" onclick="switchTab('favorites')">Sevimlilar</button>
+            <button class="nav-btn" onclick="switchTab('library')">Kutubxona</button>
+            <button class="nav-btn" onclick="switchTab('capsule')">Vaqt Kapsulasi</button>
+            <button class="nav-btn" onclick="switchTab('artists')">Artistlar</button>
+        </div>
+        <button class="icon-btn" onclick="toggleTheme()" title="Mavzuni o'zgartirish">🌓</button>
+    </nav>
+
+    <main class="main-layout">
+        <div class="omnibar-container">
+            <div class="omnibar">
+                <span class="omni-icon">🔍</span>
+                <input type="text" id="omniInput" placeholder="Qo'shiq qidirish, AI DJ so'rash yoki AI Detective-ga tasvirlash...">
+                <button class="omni-btn" onclick="processCommand()">Bajarish</button>
+            </div>
+            <div class="omni-suggestions">
+                <span onclick="setOmni('AI DJ: Menga retro uslubida miks qilib ber')">🤖 AI DJ Mix</span>
+                <span onclick="setOmni('Qizil moshina bor edi erkak kishi aytgan')">🕵️‍♂️ AI Detective</span>
+                <span onclick="loadGeoTrends()">🌐 Hududiy Trendlar</span>
+            </div>
+        </div>
+
+        <div id="tab-explore" class="tab-content active-tab">
+            <h2 id="feed-title" class="section-title">⚡ Trendlar va Yangiliklar</h2>
+            <div class="tracks-grid" id="main-feed">
+                </div>
+        </div>
+
+        <div id="tab-favorites" class="tab-content">
+            <h2 class="section-title">❤️ Sevimli Musiqalar</h2>
+            <div class="mini-track-list" id="favorites-feed">
+                </div>
+        </div>
+
+        <div id="tab-library" class="tab-content">
+            <h2 class="section-title">🕒 Oxirgi Tinglanganlar</h2>
+            <div class="mini-track-list" id="recents-feed">
+                </div>
+        </div>
+
+        <div id="tab-capsule" class="tab-content">
+            <h2 class="section-title">⏳ Sizning Vaqt Kapsulangiz</h2>
+            <p class="sub-text">2026-yilda eng ko'p tinglagan musiqalaringiz asosida yaratilgan maxsus xotiralar.</p>
+            <div class="capsule-container" id="capsule-root">
+                </div>
+        </div>
+
+        <div id="tab-artists" class="tab-content">
+            <div class="artists-header">
+                <h2 class="section-title">👨‍🎤 Musiqa Ijodkorlari</h2>
+                <div class="filter-bar">
+                    <input type="text" id="artistSearch" placeholder="Artist ismini yozing..." oninput="filterArtists()">
+                    <select id="genreFilter" onchange="filterArtists()">
+                        <option value="all">Barcha janrlar</option>
+                        <option value="Pop">Pop</option>
+                        <option value="Rap">Rap</option>
+                        <option value="R&B">R&B</option>
+                        <option value="Electro">Electro</option>
+                    </select>
+                    <select id="countryFilter" onchange="filterArtists()">
+                        <option value="all">Barcha davlatlar</option>
+                        <option value="O'zbekiston">O'zbekiston</option>
+                        <option value="AQSH">AQSH</option>
+                        <option value="Kanada">Kanada</option>
+                        <option value="Fransiya">Fransiya</option>
+                    </select>
+                    <select id="sortFilter" onchange="filterArtists()">
+                        <option value="popular">Mashhurligi bo'yicha</option>
+                        <option value="az">A-Z tartibda</option>
+                    </select>
+                </div>
+            </div>
+            <div class="artists-grid" id="artists-container">
+                </div>
+        </div>
+    </main>
+
+    <div id="toast-root"></div>
+
+    <div id="bottom-player" class="bottom-player player-hidden">
+        <div class="player-track-info">
+            <img id="player-cover" class="player-cover" src="" alt="cover">
+            <div class="track-text">
+                <h4 id="player-title" class="track-title">Musiqa nomi...</h4>
+                <p id="player-artist" class="track-artist">Ijrochi...</p>
+            </div>
+        </div>
+
+        <div class="player-controls">
+            <div class="control-buttons">
+                <button class="icon-btn" onclick="toggleShuffle()" id="btn-shuffle" title="Tasodifiy ijro">🔀</button>
+                <button class="icon-btn" onclick="playPrev()" title="Oldingi qo'shiq">⏮</button>
+                <button class="play-pause-btn" onclick="togglePlay()" id="btn-play">▶</button>
+                <button class="icon-btn" onclick="playNext()" title="Keyingi qo'shiq">⏭</button>
+                <button class="icon-btn" onclick="toggleRepeat()" id="btn-repeat" title="Takrorlash">🔁</button>
+            </div>
+            <div class="progress-container">
+                <span id="time-current">0:00</span>
+                <input type="range" id="progress-bar" min="0" max="100" value="0" oninput="seekTrack(this.value)">
+                <span id="time-total">3:30</span>
+            </div>
+        </div>
+
+        <div class="player-actions">
+            <span class="vol-icon">🔊</span>
+            <input type="range" id="volume-slider" min="0" max="100" value="100" oninput="setVolume(this.value)">
+            <button class="icon-btn" onclick="toggleLyrics()" title="Matnni ko'rish">📝</button>
+            <button class="icon-btn close-player" onclick="stopPlayer()" title="Yopish">✕</button>
+        </div>
+        
+        <div id="yt-player-container" class="hidden-iframe"></div>
+    </div>
+
+    <div id="artist-modal" class="modal-overlay" onclick="closeArtistModal(event)">
+        <div class="modal-glass-content">
+            <button class="close-modal-btn" onclick="toggleArtistModal(false)">✕</button>
+            <div class="modal-hero-cover" id="modal-cover">
+                <div class="hero-overlay-details">
+                    <div class="hero-avatar-wrapper">
+                        <img id="modal-avatar" src="" alt="Artist">
+                    </div>
+                    <div class="hero-text-details">
+                        <h1 id="modal-name">Artist Name</h1>
+                        <p id="modal-meta" class="meta-text">Janr • Davlat</p>
+                    </div>
+                </div>
+                <div class="hero-action-buttons">
+                    <button class="action-btn play-btn" onclick="shufflePlayArtist()">🔀 Tasodifiy ijro</button>
+                    <button class="action-btn follow-btn" id="modal-follow-btn" onclick="handleModalFollow()">Follow</button>
+                </div>
+            </div>
+
+            <div class="modal-body-layout">
+                <div class="modal-sidebar">
+                    <div class="bento-box">
+                        <h3>Biografiya</h3>
+                        <p id="modal-bio" class="sub-text">Artist haqida ma'lumot...</p>
+                    </div>
+                    <div class="bento-box social-box">
+                        <h3>Ijtimoiy tarmoqlar</h3>
+                        <div class="social-icons">
+                            <a href="#" id="sm-instagram" target="_blank">📸 Insta</a>
+                            <a href="#" id="sm-youtube" target="_blank">📺 YouTube</a>
+                            <a href="#" id="sm-telegram" target="_blank">✈️ Telegram</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-main-content">
+                    <div class="bento-box">
+                        <h3>Eng mashhur qo'shiqlar</h3>
+                        <div class="popular-songs-list" id="modal-songs-list"></div>
+                    </div>
+
+                    <div class="bento-box" style="margin-top: 20px;">
+                        <h3>Albomlar</h3>
+                        <div class="albums-grid" id="modal-albums-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
